@@ -1,0 +1,36 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download Project
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Extract ZIP
+        run: Expand-Archive -LiteralPath electron-app-cloud-build.zip -DestinationPath . -Force
+
+      - name: Install Dependencies
+        run: npm install
+        working-directory: electron_check
+
+      - name: Build EXE
+        run: npm run build:win
+        working-directory: electron_check
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alam-Alghaz-Windows
+          path: electron_check/dist/*.exe
